@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Forca da Família</title>
+<meta name="theme-color" content="#fdf3d8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icone-192.png">
+<style>
+  :root {
+    --fundo: #fdf3d8; --cartao: #fffdf4; --tinta: #3d2c14; --suave: #8a7350;
+    --titulo: #1d3a6e; --destaque: #ffd23f; --destaque-suave: #fff3bf;
+    --azul: #2563eb; --verde: #16a34a; --vermelho: #dc2626; --borda: #e5d5a8;
+  }
+  html[data-tema="ano-novo"] { --fundo:#101736; --cartao:#1b2450; --tinta:#f5f0dc; --suave:#b9bce0; --titulo:#ffd23f; --destaque-suave:#2a3570; --borda:#39468c; }
+  html[data-tema="carnaval"] { --fundo:#ffe3f1; --cartao:#fff7fb; --tinta:#4a1030; --suave:#a04a78; --titulo:#9333ea; --destaque:#facc15; --destaque-suave:#fce7f3; --borda:#f5b8d8; }
+  html[data-tema="sao-joao"] { --fundo:#fff1d6; --cartao:#fffaf0; --tinta:#4a2408; --suave:#9a6a3a; --titulo:#c2410c; --destaque:#fbbf24; --destaque-suave:#ffedd5; --borda:#f0cf9f; }
+  html[data-tema="halloween"] { --fundo:#1c1428; --cartao:#2a1f3d; --tinta:#f3e8ff; --suave:#b8a6d9; --titulo:#fb923c; --destaque-suave:#3b2a57; --borda:#4c3870; }
+  html[data-tema="natal"] { --fundo:#e8f5e9; --cartao:#fcfffc; --tinta:#17351d; --suave:#5c7a62; --titulo:#b91c1c; --destaque:#facc15; --destaque-suave:#dcfce7; --borda:#b7dcbc; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--fundo); color: var(--tinta); font-weight: 600;
+    min-height: 100dvh; padding: 16px 14px 32px;
+  }
+  main { max-width: 520px; margin: 0 auto; text-align: center; }
+  h1 { color: var(--titulo); font-size: 2rem; font-weight: 800; margin: 8px 0 2px; }
+  h2 { color: var(--titulo); font-weight: 800; margin: 6px 0; }
+  .subtitulo { color: var(--suave); margin: 0 0 16px; font-weight: 700; }
+  .cartao {
+    background: var(--cartao); border: 2px solid var(--borda); border-radius: 18px;
+    padding: 18px 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  }
+  label { display: block; font-weight: 800; margin: 12px 0 6px; }
+  input[type="text"], select {
+    width: 100%; padding: 14px; font-size: 1.1rem; font-weight: 700; text-align: center;
+    border: 2px solid var(--borda); border-radius: 12px; background: var(--cartao); color: var(--tinta);
+  }
+  input.codigo { text-transform: uppercase; letter-spacing: .35em; font-size: 1.4rem; font-weight: 800; }
+  button {
+    font: inherit; font-weight: 800; border: 0; border-radius: 14px; cursor: pointer;
+    padding: 15px 18px; font-size: 1.05rem; width: 100%; margin-top: 12px;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  .btn-azul { background: var(--azul); color: #fff; }
+  .btn-verde { background: var(--verde); color: #fff; }
+  .btn-destaque { background: var(--destaque); color: #3d2c14; }
+  .btn-suave { background: var(--destaque-suave); color: var(--tinta); border: 2px solid var(--borda); }
+  .btn-vermelho { background: var(--vermelho); color: #fff; }
+  .linha-botoes { display: flex; gap: 10px; }
+  .linha-botoes button { flex: 1; }
+  .erro {
+    display: none; background: #fee2e2; color: #7f1d1d; border: 2px solid #fca5a5;
+    border-radius: 12px; padding: 12px; font-weight: 800; margin-bottom: 14px;
+  }
+  .codigo-sala { font-size: 2.6rem; font-weight: 900; letter-spacing: .25em; color: var(--titulo); margin: 4px 0; }
+  .jogador-linha, .placar-linha {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 6px; border-bottom: 1px dashed var(--borda); font-size: 1.05rem;
+  }
+  .jogador-linha:last-child, .placar-linha:last-child { border-bottom: 0; }
+  .avatar { font-size: 1.3em; }
+  .voce { color: var(--suave); font-size: .85em; }
+  .selo-vez { background: var(--destaque); color: #3d2c14; border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 900; }
+  details.aba { margin-top: 12px; text-align: center; }
+  details.aba > summary {
+    list-style: none; cursor: pointer; font-weight: 800; padding: 13px;
+    background: var(--destaque-suave); border: 2px solid var(--borda); border-radius: 12px;
+  }
+  details.aba > summary::-webkit-details-marker { display: none; }
+  details.aba[open] > summary { border-radius: 12px 12px 0 0; }
+  .aba-conteudo {
+    border: 2px solid var(--borda); border-top: 0; border-radius: 0 0 12px 12px;
+    padding: 6px 14px 16px; background: var(--cartao);
+  }
+  .regras { text-align: left; line-height: 1.55; font-weight: 600; }
+  .grade-avatares { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 10px; }
+  .btn-avatar { margin: 0; padding: 8px 0; font-size: 1.35rem; background: var(--cartao); border: 2px solid var(--borda); border-radius: 10px; width: auto; }
+  .btn-avatar.escolhido { border-color: var(--titulo); background: var(--destaque-suave); outline: 2px solid var(--titulo); }
+  .grade-temas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .btn-tema { margin: 0; padding: 10px 4px; font-size: .92rem; background: var(--cartao); border: 2px solid var(--borda); border-radius: 10px; width: auto; color: var(--tinta); }
+  .btn-tema.escolhido { border-color: var(--titulo); background: var(--destaque-suave); outline: 2px solid var(--titulo); }
+  .oculto { display: none !important; }
+  .chip-tema {
+    display: inline-block; background: var(--destaque); color: #3d2c14; font-weight: 900;
+    border-radius: 999px; padding: 6px 16px; font-size: 1.05rem; margin-bottom: 6px;
+  }
+  .banner-vez { font-size: 1.25rem; font-weight: 900; margin: 8px 0 2px; }
+  .banner-vez.minha-vez { color: var(--verde); }
+  .evento { min-height: 1.5em; color: var(--suave); font-weight: 800; margin: 2px 0 8px; }
+  .barra-tempo { height: 10px; background: var(--destaque-suave); border-radius: 999px; overflow: hidden; margin: 6px 0 10px; }
+  .barra-tempo > div { height: 100%; background: var(--verde); border-radius: 999px; transition: width .25s linear; }
+  .barra-tempo > div.acabando { background: var(--vermelho); }
+  .palavra { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 12px 0 4px; }
+  .letra-espaco {
+    width: 34px; height: 46px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.7rem; font-weight: 900; color: var(--titulo);
+    border-bottom: 5px solid var(--titulo); border-radius: 4px;
+  }
+  .letra-espaco.vazia { color: transparent; }
+  .letra-espaco.separador { border-bottom: 0; width: 18px; color: var(--suave); }
+  .teclado { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+  .tecla {
+    margin: 0; padding: 13px 0; font-size: 1.15rem; font-weight: 900; width: auto;
+    background: var(--cartao); color: var(--tinta); border: 2px solid var(--borda); border-radius: 10px;
+  }
+  .tecla.certa { background: var(--verde); color: #fff; border-color: var(--verde); }
+  .tecla.errada { background: var(--vermelho); color: #fff; border-color: var(--vermelho); opacity: .75; }
+  .tecla:disabled { opacity: 1; }
+  .teclado.bloqueado .tecla:not(.certa):not(.errada) { opacity: .45; }
+  .erros-texto { font-weight: 900; margin-top: 4px; }
+  .palavra-final { font-size: 1.9rem; font-weight: 900; color: var(--titulo); letter-spacing: .06em; margin: 8px 0; word-break: break-word; }
+  .campeao { font-size: 1.5rem; font-weight: 900; color: var(--titulo); }
+  .historico-linha { padding: 8px 2px; border-bottom: 1px dashed var(--borda); text-align: left; line-height: 1.45; }
+  .historico-linha:last-child { border-bottom: 0; }
+  footer { color: var(--suave); font-size: .85rem; font-weight: 700; margin-top: 18px; }
+  svg.forca { width: min(240px, 70vw); height: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🪢 Forca da Família</h1>
+  <p class="subtitulo">A mesma forca, cada um no seu celular</p>
+  <div class="erro" id="erro"></div>
+
+  <!-- TELA INICIAL -->
+  <section id="tela-inicial">
+    <div class="cartao">
+      <label for="nome">Seu nome</label>
+      <input type="text" id="nome" maxlength="20" placeholder="Como a família te chama?" autocomplete="off">
+      <details class="aba" id="aba-avatar">
+        <summary id="resumo-avatar">Meu avatar 🐝</summary>
+        <div class="aba-conteudo"><div class="grade-avatares" id="grade-avatares"></div></div>
+      </details>
+      <button class="btn-azul" id="btn-criar">Criar sala</button>
+      <label for="codigo-entrar">Ou entre com o código da sala</label>
+      <input type="text" id="codigo-entrar" class="codigo" maxlength="6" placeholder="ABC123" autocomplete="off">
+      <button class="btn-verde" id="btn-entrar">Entrar na sala</button>
+    </div>
+    <details class="aba">
+      <summary>🏆 Ranking geral da família</summary>
+      <div class="aba-conteudo"><div id="ranking-geral">Carregando…</div>
+      <p class="voce">O ranking soma os pontos das partidas completas. Ele mora na memória do servidor gratuito: se o servidor reiniciar, o ranking zera.</p></div>
+    </details>
+    <details class="aba" id="aba-configuracoes">
+      <summary>⚙️ Configurações</summary>
+      <div class="aba-conteudo">
+        <label>Tema de festa</label>
+        <div class="grade-temas" id="grade-temas"></div>
+        <button class="btn-suave" id="btn-som">🔊 Som ligado</button>
+      </div>
+    </details>
+    <details class="aba">
+      <summary>❓ Dúvidas e regras</summary>
+      <div class="aba-conteudo"><div class="regras" data-regras></div></div>
+    </details>
+  </section>
+
+  <!-- SALA DE ESPERA -->
+  <section id="tela-espera" class="oculto">
+    <div class="cartao">
+      <div>Código da sala — chama a família!</div>
+      <div class="codigo-sala" id="codigo-sala">------</div>
+      <div class="linha-botoes">
+        <button class="btn-suave" id="btn-copiar">📋 Copiar código</button>
+        <button class="btn-verde" id="btn-whats">💬 WhatsApp</button>
+      </div>
+      <h2 id="titulo-espera">Quem já entrou</h2>
+      <div id="jogadores-espera"></div>
+      <p class="voce" id="aviso-minimo"></p>
+      <details class="aba">
+        <summary>⚙️ Configuração da partida</summary>
+        <div class="aba-conteudo" id="config-partida">
+          <label for="cfg-tema">Tema das palavras</label>
+          <select id="cfg-tema"></select>
+          <label for="cfg-rodadas">Rodadas da partida</label>
+          <select id="cfg-rodadas">
+            <option value="3">3 rodadas</option>
+            <option value="5" selected>5 rodadas</option>
+            <option value="10">10 rodadas</option>
+            <option value="0">Partida livre (sem fim)</option>
+          </select>
+          <label for="cfg-tempo">Tempo por turno</label>
+          <select id="cfg-tempo">
+            <option value="0">Sem cronômetro</option>
+            <option value="15">15 segundos</option>
+            <option value="30" selected>30 segundos</option>
+          </select>
+          <label for="cfg-dificuldade">Dificuldade</label>
+          <select id="cfg-dificuldade">
+            <option value="facil">Fácil — palavra curta, 8 erros</option>
+            <option value="normal" selected>Normal — 6 erros</option>
+            <option value="dificil">Difícil — palavra longa, 5 erros</option>
+          </select>
+          <p class="voce" id="aviso-config"></p>
+        </div>
+      </details>
+      <button class="btn-destaque" id="btn-iniciar">▶️ Começar a partida</button>
+      <details class="aba oculto" id="aba-placar-espera">
+        <summary>🏆 Placar da partida</summary>
+        <div class="aba-conteudo">
+          <div id="placar-espera"></div>
+          <div id="historico-espera"></div>
+          <button class="btn-suave oculto" id="btn-zerar-placar">Zerar placar</button>
+        </div>
+      </details>
+      <button class="btn-suave" id="btn-sair-espera">Sair da sala</button>
+    </div>
+  </section>
+
+  <!-- JOGO -->
+  <section id="tela-jogo" class="oculto">
+    <div class="cartao">
+      <div id="info-rodada" style="font-weight:900"></div>
+      <div><span class="chip-tema" id="chip-tema"></span></div>
+      <svg class="forca" viewBox="0 0 220 210" role="img" aria-label="Desenho da forca">
+        <!-- estrutura da forca -->
+        <line x1="30" y1="200" x2="120" y2="200" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>
+        <line x1="55" y1="200" x2="55" y2="20" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>
+        <line x1="55" y1="24" x2="150" y2="24" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>
+        <line x1="55" y1="55" x2="88" y2="24" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>
+        <line x1="150" y1="24" x2="150" y2="52" stroke="#666" stroke-width="4"/>
+        <!-- abelhinha: partes aparecem conforme os erros -->
+        <g id="parte-asas" opacity="0">
+          <ellipse cx="122" cy="105" rx="20" ry="11" fill="#bfe3ff" opacity=".85" transform="rotate(-30 122 105)"/>
+          <ellipse cx="178" cy="105" rx="20" ry="11" fill="#bfe3ff" opacity=".85" transform="rotate(30 178 105)"/>
+        </g>
+        <g id="parte-cabeca" opacity="0">
+          <circle cx="150" cy="72" r="21" fill="#ffd23f" stroke="#3d2c14" stroke-width="3"/>
+          <path d="M140 54 Q132 40 124 38" fill="none" stroke="#3d2c14" stroke-width="3" stroke-linecap="round"/>
+          <path d="M160 54 Q168 40 176 38" fill="none" stroke="#3d2c14" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="124" cy="38" r="4" fill="#3d2c14"/><circle cx="176" cy="38" r="4" fill="#3d2c14"/>
+        </g>
+        <g id="parte-rosto" opacity="0">
+          <circle cx="142" cy="70" r="3" fill="#3d2c14"/><circle cx="158" cy="70" r="3" fill="#3d2c14"/>
+          <path d="M142 84 Q150 78 158 84" fill="none" stroke="#3d2c14" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g id="parte-tronco" opacity="0">
+          <ellipse cx="150" cy="122" rx="24" ry="30" fill="#ffd23f" stroke="#3d2c14" stroke-width="3"/>
+          <path d="M128 112 Q150 120 172 112" fill="none" stroke="#3d2c14" stroke-width="7"/>
+          <path d="M127 130 Q150 138 173 130" fill="none" stroke="#3d2c14" stroke-width="7"/>
+        </g>
+        <g id="parte-braco-e" opacity="0"><line x1="130" y1="112" x2="104" y2="132" stroke="#3d2c14" stroke-width="6" stroke-linecap="round"/></g>
+        <g id="parte-braco-d" opacity="0"><line x1="170" y1="112" x2="196" y2="132" stroke="#3d2c14" stroke-width="6" stroke-linecap="round"/></g>
+        <g id="parte-perna-e" opacity="0"><line x1="140" y1="150" x2="128" y2="178" stroke="#3d2c14" stroke-width="6" stroke-linecap="round"/></g>
+        <g id="parte-perna-d" opacity="0"><line x1="160" y1="150" x2="172" y2="178" stroke="#3d2c14" stroke-width="6" stroke-linecap="round"/></g>
+      </svg>
+      <div class="erros-texto" id="erros-texto"></div>
+      <div class="palavra" id="palavra"></div>
+      <div class="banner-vez" id="banner-vez"></div>
+      <div class="evento" id="evento"></div>
+      <div class="barra-tempo oculto" id="barra-tempo"><div id="barra-tempo-preenchimento"></div></div>
+      <div class="teclado" id="teclado"></div>
+      <div id="area-chute">
+        <label for="chute-palavra">Ou chute a palavra inteira</label>
+        <input type="text" id="chute-palavra" maxlength="40" placeholder="Já sabe qual é?" autocomplete="off">
+        <div class="linha-botoes">
+          <button class="btn-destaque" id="btn-chutar-palavra">🎯 Chutar palavra</button>
+          <button class="btn-suave" id="btn-passar">Passar a vez</button>
+        </div>
+      </div>
+      <details class="aba">
+        <summary>🏆 Placar e histórico</summary>
+        <div class="aba-conteudo">
+          <h2>Pontos desta rodada</h2>
+          <div id="pontos-rodada"></div>
+          <h2>Placar da partida</h2>
+          <div id="placar-jogo"></div>
+          <div id="historico-jogo"></div>
+        </div>
+      </details>
+      <details class="aba">
+        <summary>❓ Dúvidas e regras</summary>
+        <div class="aba-conteudo"><div class="regras" data-regras></div></div>
+      </details>
+      <button class="btn-suave" id="btn-sair-jogo">Sair da sala</button>
+    </div>
+  </section>
+
+  <!-- RESULTADO / FIM DE PARTIDA -->
+  <section id="tela-resultado" class="oculto">
+    <div class="cartao">
+      <h2 id="titulo-resultado"></h2>
+      <div>A palavra era:</div>
+      <div class="palavra-final" id="palavra-final"></div>
+      <p id="texto-resultado" style="font-weight:800"></p>
+      <div id="campeao-area" class="oculto">
+        <div style="font-size:2.6rem">🏆</div>
+        <div class="campeao" id="campeao-nome"></div>
+        <p class="voce" id="campeao-detalhe"></p>
+      </div>
+      <h2>Classificação da rodada</h2>
+      <div id="classificacao-rodada"></div>
+      <details class="aba">
+        <summary>🏆 Placar geral da partida</summary>
+        <div class="aba-conteudo">
+          <div id="placar-resultado"></div>
+          <div id="historico-resultado"></div>
+        </div>
+      </details>
+      <button class="btn-destaque oculto" id="btn-proxima">▶️ Próxima rodada</button>
+      <button class="btn-destaque oculto" id="btn-nova-partida">🔁 Nova partida</button>
+      <button class="btn-suave oculto" id="btn-voltar-espera">Voltar à sala de espera (mudar configuração)</button>
+      <p class="voce oculto" id="aviso-aguardando">Aguardando o anfitrião…</p>
+      <button class="btn-suave" id="btn-sair-resultado">Sair da sala</button>
+    </div>
+  </section>
+
+  <footer>Forca da Família · Etapa 1 · feita para jogar junto</footer>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const AVATARES = ['🐝','🦁','🐸','🦊','🐙','🦄','🐢','🦉','🐶','🐱','🐼','🐵','🦋','🐞','🦜','🐠','🚀','⚽','🎸','🌵','🍍','👑','🎩','🌻','🍉','🚗','✈️','🎲','🏀','🍦','⭐','❤️'];
+const TEMAS_FESTA = [
+  ['padrao', '🎨 Padrão'], ['ano-novo', '🎆 Ano Novo'], ['carnaval', '🎭 Carnaval'],
+  ['sao-joao', '🔥 São João'], ['halloween', '🎃 Halloween'], ['natal', '🎄 Natal'],
+];
+const CHAVE_SESSAO = 'forca-sessao';
+const CHAVE_AVATAR = 'forca-avatar';
+const CHAVE_TEMA = 'forca-tema';
+const CHAVE_SOM = 'forca-som';
+
+let meuId = null;
+let codigoSala = null;
+let salaAtual = null;
+let meuAvatar = '🐝';
+let relogioSinal = null;
+let ultimoEventoId = 0;
+let ultimaFase = null;
+let diferencaRelogio = 0; // servidor - cliente, para o cronômetro local
+
+function escapar(texto) {
+  return String(texto == null ? '' : texto)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function mostrarErro(mensagem) {
+  const caixa = $('erro');
+  caixa.textContent = mensagem;
+  caixa.style.display = mensagem ? 'block' : 'none';
+  if (mensagem) caixa.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function chamarApi(caminho, corpo) {
+  const resposta = await fetch(caminho, corpo === undefined ? {} : {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+  });
+  const dados = await resposta.json().catch(() => ({}));
+  if (!resposta.ok) throw new Error(dados.erro || 'Algo deu errado. Tente de novo.');
+  return dados;
+}
+function guardarSessao(nome) {
+  try { localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ codigo: codigoSala, jogadorId: meuId, nome })); } catch {}
+}
+function lerSessao() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_SESSAO)); } catch { return null; }
+}
+function limparSessao() {
+  try { localStorage.removeItem(CHAVE_SESSAO); } catch {}
+}
+function euSouAnfitriao() {
+  return !!(salaAtual && salaAtual.jogadores.some(j => j.id === meuId && j.anfitriao));
+}
+function minhaVez() {
+  return !!(salaAtual && salaAtual.fase === 'rodada' && salaAtual.rodada &&
+    salaAtual.rodada.vezDe && salaAtual.rodada.vezDe.id === meuId);
+}
+
+// ---------- Sons (WebAudio, sem arquivo) ----------
+let somLigado = true;
+try { somLigado = localStorage.getItem(CHAVE_SOM) !== 'off'; } catch {}
+let contextoAudio = null;
+function tocarNotas(notas) {
+  if (!somLigado) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!contextoAudio) contextoAudio = new AC();
+    if (contextoAudio.state === 'suspended') contextoAudio.resume();
+    let quando = contextoAudio.currentTime;
+    for (const [frequencia, duracao] of notas) {
+      const osc = contextoAudio.createOscillator();
+      const ganho = contextoAudio.createGain();
+      osc.type = 'sine'; osc.frequency.value = frequencia;
+      ganho.gain.setValueAtTime(0.16, quando);
+      ganho.gain.exponentialRampToValueAtTime(0.001, quando + duracao);
+      osc.connect(ganho).connect(contextoAudio.destination);
+      osc.start(quando); osc.stop(quando + duracao);
+      quando += duracao * 0.85;
+    }
+  } catch {}
+}
+const SONS = {
+  acerto: [[660, .12], [880, .16]],
+  erro: [[220, .2], [165, .28]],
+  palavraCerta: [[523, .13], [659, .13], [784, .13], [1047, .3]],
+  vitoria: [[523, .15], [659, .15], [784, .15], [1047, .45]],
+  derrota: [[392, .25], [330, .25], [262, .45]],
+};
+function atualizarBotaoSom() {
+  $('btn-som').textContent = somLigado ? '🔊 Som ligado' : '🔇 Som desligado';
+}
+$('btn-som').addEventListener('click', () => {
+  somLigado = !somLigado;
+  try { localStorage.setItem(CHAVE_SOM, somLigado ? 'on' : 'off'); } catch {}
+  atualizarBotaoSom();
+  if (somLigado) tocarNotas(SONS.acerto);
+});
+
+// ---------- Avatar e tema de festa ----------
+try {
+  const guardado = localStorage.getItem(CHAVE_AVATAR);
+  if (AVATARES.includes(guardado)) meuAvatar = guardado;
+} catch {}
+function desenharAvatares() {
+  $('resumo-avatar').textContent = `Meu avatar ${meuAvatar}`;
+  $('grade-avatares').innerHTML = AVATARES.map(a =>
+    `<button type="button" class="btn-avatar${a === meuAvatar ? ' escolhido' : ''}" data-avatar="${a}" aria-label="Avatar ${a}">${a}</button>`
+  ).join('');
+  document.querySelectorAll('.btn-avatar').forEach(btn => {
+    btn.addEventListener('click', () => {
+      meuAvatar = btn.dataset.avatar;
+      try { localStorage.setItem(CHAVE_AVATAR, meuAvatar); } catch {}
+      desenharAvatares();
+      $('aba-avatar').open = false;
+    });
+  });
+}
+function aplicarTema(tema, guardar) {
+  if (!TEMAS_FESTA.some(([chave]) => chave === tema)) tema = 'padrao';
+  if (tema === 'padrao') document.documentElement.removeAttribute('data-tema');
+  else document.documentElement.setAttribute('data-tema', tema);
+  document.querySelectorAll('.btn-tema').forEach(btn =>
+    btn.classList.toggle('escolhido', btn.dataset.tema === tema));
+  if (guardar) { try { localStorage.setItem(CHAVE_TEMA, tema); } catch {} }
+}
+function desenharTemas() {
+  $('grade-temas').innerHTML = TEMAS_FESTA.map(([chave, rotulo]) =>
+    `<button type="button" class="btn-tema" data-tema="${chave}">${rotulo}</button>`).join('');
+  document.querySelectorAll('.btn-tema').forEach(btn =>
+    btn.addEventListener('click', () => aplicarTema(btn.dataset.tema, true)));
+  let guardado = null;
+  try { guardado = localStorage.getItem(CHAVE_TEMA); } catch {}
+  aplicarTema(guardado || 'padrao', false);
+}
+
+// ---------- Regras ----------
+const REGRAS_HTML = `
+  <p><strong>Como joga:</strong> todo mundo vê a mesma forca e a mesma palavra escondida, cada um no seu celular. A dica é o tema no topo da tela.</p>
+  <p><strong>Turnos:</strong> na sua vez, chute uma letra no teclado. Acertou, a letra aparece, você ganha <strong>+10 por cada vez que ela aparece</strong> e <strong>continua na vez</strong> (pode passar se quiser). Errou, desenha uma parte da abelhinha e passa a vez.</p>
+  <p><strong>Chutar a palavra:</strong> quem já sabe pode chutar a palavra inteira. Acertou: <strong>+10 por letra ainda escondida + 50 de bônus</strong>. Errou: desenha uma parte e passa a vez.</p>
+  <p><strong>Completar com letra</strong> também tem bônus: <strong>+30</strong> para quem revelar a última letra.</p>
+  <p><strong>Acento não importa:</strong> chutar <strong>A</strong> revela A, Á, À, Â e Ã. O <strong>Ç conta como C</strong>.</p>
+  <p><strong>Fim da rodada:</strong> se os erros completarem a abelhinha, a forca vence e a palavra é revelada. Os pontos das letras ficam valendo.</p>
+  <p><strong>Cronômetro:</strong> se estiver ligado e o tempo do turno acabar, a vez passa sem desenhar parte.</p>
+  <p><strong>Partida:</strong> o anfitrião escolhe tema, número de rodadas, tempo por turno e dificuldade na sala de espera. No fim, quem tiver mais pontos é o campeão e os pontos somam no ranking geral da família.</p>`;
+document.querySelectorAll('[data-regras]').forEach(el => { el.innerHTML = REGRAS_HTML; });
+
+// ---------- Desenho das listas ----------
+function linhaJogador(j, extras) {
+  return `<div class="jogador-linha"><span><span class="avatar">${escapar(j.avatar || '🐝')}</span> ${escapar(j.nome)}${j.id === meuId ? ' <span class="voce">(você)</span>' : ''}${j.anfitriao ? ' 👑' : ''}</span><span>${extras || ''}</span></div>`;
+}
+function desenharPlacar(el, placar) {
+  el.innerHTML = placar.length ? placar.map((p, i) =>
+    `<div class="placar-linha"><span>${i + 1}º · <span class="avatar">${escapar(p.avatar || '🐝')}</span> ${escapar(p.nome)}${p.jogadorId === meuId ? ' <span class="voce">(você)</span>' : ''}${p.lider ? ' 👑' : ''}${p.presente ? '' : ' <span class="voce">(saiu)</span>'}</span><strong>${p.pontos} pts</strong></div>`
+  ).join('') : '<p class="voce">Ninguém pontuou ainda.</p>';
+}
+function desenharHistorico(el, historico) {
+  el.innerHTML = historico.length ? '<h2>Rodadas anteriores</h2>' + [...historico].reverse().map(h =>
+    `<div class="historico-linha"><strong>Rodada ${h.numero}</strong> · ${escapar(h.tema)}<br>Palavra: <strong>${escapar(h.palavra)}</strong> · ${h.vencedor ? `quem fechou: ${escapar(h.vencedor)}` : 'a forca venceu'}<br>${Object.entries(h.pontos).map(([nome, pts]) => `${escapar(nome)}: ${pts}`).join(' · ')}</div>`
+  ).join('') : '';
+}
+async function desenharRanking() {
+  try {
+    const { ranking } = await chamarApi('/api/ranking');
+    $('ranking-geral').innerHTML = ranking.length ? ranking.map((p, i) =>
+      `<div class="placar-linha"><span>${i + 1}º · <span class="avatar">${escapar(p.avatar || '🐝')}</span> ${escapar(p.nome)}${i === 0 ? ' 👑' : ''}<br><span class="voce">${p.partidas} partida(s) · ${p.vitorias} vitória(s)</span></span><strong>${p.pontos} pts</strong></div>`
+    ).join('') : '<p class="voce">Nenhuma partida completa ainda. Quem vai estrear o ranking?</p>';
+  } catch { $('ranking-geral').textContent = 'Não consegui carregar o ranking agora.'; }
+}
+
+// ---------- Forca desenhada ----------
+const SEQUENCIAS_PARTES = {
+  5: [['parte-cabeca'], ['parte-tronco'], ['parte-braco-e', 'parte-braco-d'], ['parte-perna-e', 'parte-perna-d'], ['parte-asas', 'parte-rosto']],
+  6: [['parte-cabeca'], ['parte-tronco'], ['parte-braco-e'], ['parte-braco-d'], ['parte-perna-e', 'parte-perna-d'], ['parte-asas', 'parte-rosto']],
+  8: [['parte-cabeca'], ['parte-tronco'], ['parte-braco-e'], ['parte-braco-d'], ['parte-perna-e'], ['parte-perna-d'], ['parte-asas'], ['parte-rosto']],
+};
+function desenharForca(erros, maxErros) {
+  const sequencia = SEQUENCIAS_PARTES[maxErros] || SEQUENCIAS_PARTES[6];
+  const visiveis = new Set(sequencia.slice(0, erros).flat());
+  document.querySelectorAll('svg.forca g[id^="parte-"]').forEach(g => {
+    g.setAttribute('opacity', visiveis.has(g.id) ? '1' : '0');
+  });
+  $('erros-texto').textContent = erros === 0
+    ? `Nenhum erro ainda · pode errar ${maxErros} vezes`
+    : `Erros: ${erros} de ${maxErros}${erros === maxErros - 1 ? ' — cuidado, falta 1!' : ''}`;
+}
+
+// ---------- Teclado ----------
+function desenharTeclado(rodada) {
+  const letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  $('teclado').innerHTML = letras.map(letra => {
+    const certa = rodada.letrasCertas.includes(letra);
+    const errada = rodada.letrasErradas.includes(letra);
+    const classe = certa ? 'tecla certa' : errada ? 'tecla errada' : 'tecla';
+    const desabilitada = certa || errada || !minhaVez();
+    return `<button type="button" class="${classe}" data-letra="${letra}" ${desabilitada ? 'disabled' : ''}>${letra}</button>`;
+  }).join('');
+  $('teclado').classList.toggle('bloqueado', !minhaVez());
+  document.querySelectorAll('.tecla').forEach(btn =>
+    btn.addEventListener('click', () => chutarLetra(btn.dataset.letra)));
+}
+
+// ---------- Renderização por fase ----------
+function mostrarTela(id) {
+  for (const tela of ['tela-inicial', 'tela-espera', 'tela-jogo', 'tela-resultado'])
+    $(tela).classList.toggle('oculto', tela !== id);
+}
+
+function renderizar(sala) {
+  salaAtual = sala;
+  if (sala.rodada) diferencaRelogio = sala.rodada.agoraServidor - Date.now();
+  // Sons pelos eventos novos da rodada.
+  const evento = sala.rodada && sala.rodada.ultimoEvento;
+  if (evento && evento.id !== ultimoEventoId) {
+    const primeiraVez = ultimoEventoId === 0;
+    ultimoEventoId = evento.id;
+    if (!primeiraVez || sala.fase === 'rodada') {
+      if (evento.tipo === 'acerto') tocarNotas(SONS.acerto);
+      else if (evento.tipo === 'erro' || evento.tipo === 'palavra-errada') tocarNotas(SONS.erro);
+      else if (evento.tipo === 'palavra-certa') tocarNotas(SONS.palavraCerta);
+    }
+  }
+  if ((sala.fase === 'resultado' || sala.fase === 'fim-partida') && ultimaFase === 'rodada') {
+    tocarNotas(sala.rodada && sala.rodada.vencedor ? SONS.vitoria : SONS.derrota);
+  }
+  ultimaFase = sala.fase;
+
+  if (sala.fase === 'espera') {
+    mostrarTela('tela-espera');
+    $('codigo-sala').textContent = sala.codigo;
+    $('jogadores-espera').innerHTML = sala.jogadores.map(j => linhaJogador(j)).join('');
+    $('aviso-minimo').textContent = sala.total < sala.minimo
+      ? `Precisa de pelo menos ${sala.minimo} jogadores para começar (${sala.total}/${sala.maximo} na sala).`
+      : `${sala.total} de ${sala.maximo} jogadores na sala.`;
+    // Configuração: anfitrião edita, os outros só veem.
+    const anfitriao = euSouAnfitriao();
+    const temaSelect = $('cfg-tema');
+    if (!temaSelect.options.length) {
+      temaSelect.innerHTML = '<option value="sorteado">🎲 Tema sorteado a cada rodada</option>' +
+        sala.temas.map(t => `<option value="${t.chave}">${t.emoji} ${escapar(t.rotulo)}</option>`).join('');
+    }
+    if (document.activeElement !== temaSelect) temaSelect.value = sala.config.tema;
+    $('cfg-rodadas').value = String(sala.config.rodadasPartida);
+    $('cfg-tempo').value = String(sala.config.tempoTurnoSegundos);
+    $('cfg-dificuldade').value = sala.config.dificuldade;
+    for (const id of ['cfg-tema', 'cfg-rodadas', 'cfg-tempo', 'cfg-dificuldade'])
+      $(id).disabled = !anfitriao;
+    $('aviso-config').textContent = anfitriao
+      ? 'Você é o anfitrião: ajuste do seu jeito e comece quando a família estiver dentro.'
+      : 'Só o anfitrião muda a configuração.';
+    $('btn-iniciar').classList.toggle('oculto', !anfitriao);
+    $('btn-iniciar').disabled = sala.total < sala.minimo;
+    const temPlacar = sala.historico.length > 0;
+    $('aba-placar-espera').classList.toggle('oculto', !temPlacar);
+    if (temPlacar) {
+      desenharPlacar($('placar-espera'), sala.placar);
+      desenharHistorico($('historico-espera'), sala.historico);
+      $('btn-zerar-placar').classList.toggle('oculto', !anfitriao);
+    }
+    return;
+  }
+
+  if (sala.fase === 'rodada') {
+    mostrarTela('tela-jogo');
+    const r = sala.rodada;
+    const total = sala.partida.rodadasTotal;
+    $('info-rodada').textContent = total
+      ? `Rodada ${r.numeroNaPartida} de ${total}`
+      : `Rodada ${r.numeroNaPartida} · partida livre`;
+    $('chip-tema').textContent = `${r.temaEmoji} Dica: ${r.temaRotulo}`;
+    desenharForca(r.erros, r.maxErros);
+    $('palavra').innerHTML = r.mascara.map(c => {
+      if (c === ' ' || c === '-') return `<span class="letra-espaco separador">${c === '-' ? '-' : ''}</span>`;
+      return `<span class="letra-espaco${c ? '' : ' vazia'}">${c ? escapar(c) : '·'}</span>`;
+    }).join('');
+    const vez = r.vezDe;
+    const banner = $('banner-vez');
+    if (minhaVez()) {
+      banner.textContent = '⭐ É a sua vez! Chute uma letra';
+      banner.classList.add('minha-vez');
+    } else {
+      banner.textContent = vez ? `Vez de ${vez.avatar} ${vez.nome}` : 'Aguardando…';
+      banner.classList.remove('minha-vez');
+    }
+    $('evento').textContent = r.ultimoEvento ? (r.ultimoEvento.texto || '') : 'Boa sorte, família!';
+    $('barra-tempo').classList.toggle('oculto', !r.turnoTerminaEm);
+    desenharTeclado(r);
+    $('area-chute').classList.toggle('oculto', !minhaVez());
+    desenharPlacar($('pontos-rodada'), r.pontosRodada.map(p => ({
+      nome: p.nome, avatar: p.avatar, pontos: p.pontos,
+      jogadorId: p.jogadorId, presente: true, lider: false,
+    })));
+    desenharPlacar($('placar-jogo'), sala.placar);
+    desenharHistorico($('historico-jogo'), sala.historico);
+    atualizarBarraTempo();
+    return;
+  }
+
+  // resultado ou fim-partida
+  mostrarTela('tela-resultado');
+  const r = sala.rodada;
+  const fim = sala.fase === 'fim-partida';
+  $('titulo-resultado').textContent = fim ? '🏁 Fim da partida!' : `Rodada ${r.numeroNaPartida} encerrada`;
+  $('palavra-final').textContent = r.palavra || '';
+  $('texto-resultado').textContent = r.vencedor
+    ? (r.motivoFim === 'palavra'
+        ? `🎯 ${r.vencedor.avatar} ${r.vencedor.nome} chutou a palavra e fechou a rodada!`
+        : `🎉 ${r.vencedor.avatar} ${r.vencedor.nome} revelou a última letra e fechou a rodada!`)
+    : '🪢 A forca venceu desta vez. A abelhinha agradece a torcida!';
+  $('campeao-area').classList.toggle('oculto', !fim);
+  if (fim) {
+    const campeoes = sala.campeoes || [];
+    $('campeao-nome').textContent = campeoes.length > 1
+      ? `Empate: ${campeoes.join(' e ')}`
+      : `${campeoes[0] || ''} é o campeão!`;
+    $('campeao-detalhe').textContent = 'Os pontos da partida já somaram no ranking geral da família.';
+  }
+  desenharPlacar($('classificacao-rodada'), r.pontosRodada.map(p => ({
+    nome: p.nome, avatar: p.avatar, pontos: p.pontos,
+    jogadorId: p.jogadorId, presente: true, lider: false,
+  })));
+  desenharPlacar($('placar-resultado'), sala.placar);
+  desenharHistorico($('historico-resultado'), sala.historico);
+  const anfitriao = euSouAnfitriao();
+  $('btn-proxima').classList.toggle('oculto', !(anfitriao && !fim));
+  $('btn-nova-partida').classList.toggle('oculto', !(anfitriao && fim));
+  $('btn-voltar-espera').classList.toggle('oculto', !(anfitriao && !fim));
+  $('aviso-aguardando').classList.toggle('oculto', anfitriao);
+}
+
+function atualizarBarraTempo() {
+  if (!salaAtual || salaAtual.fase !== 'rodada' || !salaAtual.rodada.turnoTerminaEm) return;
+  const totalMs = salaAtual.config.tempoTurnoSegundos * 1000;
+  const restante = Math.max(0, salaAtual.rodada.turnoTerminaEm - (Date.now() + diferencaRelogio));
+  const fracao = totalMs > 0 ? restante / totalMs : 0;
+  const preenchimento = $('barra-tempo-preenchimento');
+  preenchimento.style.width = `${Math.round(fracao * 100)}%`;
+  preenchimento.classList.toggle('acabando', restante <= 5000);
+}
+setInterval(atualizarBarraTempo, 250);
+
+// ---------- Comunicação com o servidor ----------
+async function acao(caminho, corpo) {
+  try {
+    mostrarErro('');
+    const dados = await chamarApi(caminho, { jogadorId: meuId, ...(corpo || {}) });
+    if (dados.sala) renderizar(dados.sala);
+    return dados;
+  } catch (e) {
+    mostrarErro(e.message);
+    return null;
+  }
+}
+function iniciarSinal() {
+  pararSinal();
+  relogioSinal = setInterval(async () => {
+    if (!codigoSala || !meuId) return;
+    try {
+      const dados = await chamarApi(`/api/salas/${codigoSala}/sinal`, { jogadorId: meuId });
+      renderizar(dados.sala);
+    } catch (e) {
+      // Sala sumiu ou fui removido: volta para a tela inicial sem travar.
+      if (/não está mais|não existe mais/.test(e.message)) sairParaInicio(e.message);
+    }
+  }, 1000);
+}
+function pararSinal() {
+  if (relogioSinal) clearInterval(relogioSinal);
+  relogioSinal = null;
+}
+function entrarNaSala(dados, nome) {
+  meuId = dados.voce.id;
+  codigoSala = dados.sala.codigo;
+  ultimoEventoId = 0;
+  ultimaFase = null;
+  guardarSessao(nome);
+  renderizar(dados.sala);
+  iniciarSinal();
+}
+function sairParaInicio(mensagem) {
+  pararSinal();
+  meuId = null; codigoSala = null; salaAtual = null;
+  limparSessao();
+  mostrarTela('tela-inicial');
+  desenharRanking();
+  if (mensagem) mostrarErro(mensagem);
+}
+async function sairDaSala() {
+  if (codigoSala && meuId) {
+    try { await chamarApi(`/api/salas/${codigoSala}/sair`, { jogadorId: meuId }); } catch {}
+  }
+  sairParaInicio('');
+}
+
+function nomeDigitado() {
+  const nome = $('nome').value.trim();
+  if (!nome) {
+    mostrarErro('Escreva seu nome primeiro — é assim que a família vai te ver na sala.');
+    $('nome').focus();
+    $('nome').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return null;
+  }
+  return nome;
+}
+$('btn-criar').addEventListener('click', async () => {
+  const nome = nomeDigitado();
+  if (!nome) return;
+  try {
+    mostrarErro('');
+    entrarNaSala(await chamarApi('/api/salas', { nome, avatar: meuAvatar }), nome);
+  } catch (e) { mostrarErro(e.message); }
+});
+$('btn-entrar').addEventListener('click', async () => {
+  const nome = nomeDigitado();
+  if (!nome) return;
+  const codigo = $('codigo-entrar').value.trim().toUpperCase();
+  if (codigo.length !== 6) { mostrarErro('O código da sala tem 6 caracteres. Confira e tente de novo.'); return; }
+  try {
+    mostrarErro('');
+    entrarNaSala(await chamarApi(`/api/salas/${codigo}/entrar`, { nome, avatar: meuAvatar }), nome);
+  } catch (e) { mostrarErro(e.message); }
+});
+$('btn-copiar').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(codigoSala);
+    $('btn-copiar').textContent = '✅ Código copiado!';
+    setTimeout(() => { $('btn-copiar').textContent = '📋 Copiar código'; }, 2000);
+  } catch { mostrarErro(`O código é ${codigoSala}. Anote e mande para a família.`); }
+});
+$('btn-whats').addEventListener('click', () => {
+  const texto = encodeURIComponent(
+    `Vem jogar Forca da Família comigo! 🪢\nAbra o jogo e entre na sala com o código: ${codigoSala}\n${location.href}`);
+  window.open(`https://wa.me/?text=${texto}`, '_blank');
+});
+
+// Configuração da partida: anfitrião muda, servidor valida.
+for (const [id, campo, converter] of [
+  ['cfg-tema', 'tema', v => v],
+  ['cfg-rodadas', 'rodadasPartida', Number],
+  ['cfg-tempo', 'tempoTurnoSegundos', Number],
+  ['cfg-dificuldade', 'dificuldade', v => v],
+]) {
+  $(id).addEventListener('change', () =>
+    acao(`/api/salas/${codigoSala}/config`, { config: { [campo]: converter($(id).value) } }));
+}
+$('btn-iniciar').addEventListener('click', () => acao(`/api/salas/${codigoSala}/iniciar`));
+$('btn-zerar-placar').addEventListener('click', () => {
+  if (confirm('Zerar o placar e o histórico desta partida?')) acao(`/api/salas/${codigoSala}/zerar-placar`);
+});
+$('btn-proxima').addEventListener('click', () => acao(`/api/salas/${codigoSala}/nova-rodada`));
+$('btn-nova-partida').addEventListener('click', () => acao(`/api/salas/${codigoSala}/nova-partida`));
+$('btn-voltar-espera').addEventListener('click', () => acao(`/api/salas/${codigoSala}/voltar-espera`));
+for (const id of ['btn-sair-espera', 'btn-sair-jogo', 'btn-sair-resultado'])
+  $(id).addEventListener('click', sairDaSala);
+
+async function chutarLetra(letra) {
+  tocarNotas([[520, .06]]); // cliquezinho; o som do resultado vem do evento
+  await acao(`/api/salas/${codigoSala}/chutar-letra`, { letra });
+}
+$('btn-chutar-palavra').addEventListener('click', async () => {
+  const palavra = $('chute-palavra').value.trim();
+  if (!palavra) { mostrarErro('Escreva a palavra que você acha que é.'); return; }
+  const dados = await acao(`/api/salas/${codigoSala}/chutar-palavra`, { palavra });
+  if (dados) $('chute-palavra').value = '';
+});
+$('chute-palavra').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('btn-chutar-palavra').click();
+});
+$('btn-passar').addEventListener('click', () => acao(`/api/salas/${codigoSala}/passar-vez`));
+
+// ---------- Início: reconexão, avatar, tema, ranking ----------
+desenharAvatares();
+desenharTemas();
+atualizarBotaoSom();
+desenharRanking();
+(async () => {
+  const sessao = lerSessao();
+  if (!sessao || !sessao.codigo || !sessao.jogadorId) return;
+  try {
+    const dados = await chamarApi(`/api/salas/${sessao.codigo}/sinal`, { jogadorId: sessao.jogadorId });
+    meuId = sessao.jogadorId;
+    codigoSala = sessao.codigo;
+    if (sessao.nome) $('nome').value = sessao.nome;
+    renderizar(dados.sala);
+    iniciarSinal();
+  } catch { limparSessao(); }
+})();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
